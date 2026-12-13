@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface LinkRepository extends JpaRepository<Link, Long> {
 
-    Optional<List<Link>> findByDescURLContaining(String filter);
+    Optional<List<Link>> findByDescURLContainingAndUser_Id(String filter, Long idUsuario);
 
     boolean existsByDescURL(String descURL);
 }

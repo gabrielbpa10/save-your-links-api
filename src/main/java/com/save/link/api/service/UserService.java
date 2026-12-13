@@ -6,6 +6,7 @@ import com.save.link.api.model.repository.UserRepository;
 import com.save.link.api.util.exception.BusinessException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +17,6 @@ public class UserService {
 
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private AzureCadastroService azureCadastroService;
 
     public void save(UserForm userForm) {
         User user = new User(userForm.name(), userForm.lastName(), userForm.email().trim());
@@ -52,5 +50,12 @@ public class UserService {
         if(getUserByEmail(email).isPresent()) {
             throw new BusinessException("Não foi possível cadastrar uma nova conta, pois já existe conta de e-mail cadastrado.");
         }
+    }
+
+    public User autenticar(String oid) {
+
+        return userRepository.findByIdEntreAzure(oid)
+                .orElseThrow(() -> new BadCredentialsException(
+                        "Não foi possível autenticar."));
     }
 }

@@ -2,6 +2,12 @@ package com.save.link.api.service;
 
 import com.save.link.api.model.dto.AzureCadastroResponseDTO;
 import com.save.link.api.model.dto.form.UserForm;
+import com.save.link.api.model.entity.User;
+import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.Map;
 import java.util.Base64;
@@ -20,13 +26,15 @@ public class AzureCadastroService {
 
     private final RestClient azureRestClient;
     private final String clientId;
+    private final JwtDecoder idTokenDecoder;
 
     public AzureCadastroService(
             @Qualifier("azureRestClient") RestClient azureRestClient,
-            @Value("${azure.external-id.client-id}") String clientId
+            @Value("${azure.external-id.client-id}") String clientId, JwtDecoder idTokenDecoder
     ) {
         this.azureRestClient = azureRestClient;
         this.clientId = clientId;
+        this.idTokenDecoder = idTokenDecoder;
     }
 
     public String iniciarCadastro(String email) {
@@ -308,4 +316,72 @@ public class AzureCadastroService {
             );
         }
     }
+
+    public String autenticar(String email, String senha) {
+        JsonNode inicio = postAzure("/oauth2/v2.0/initiate", Map.of(
+                "username", email,
+                "challenge_type", "password redirect"
+        ));
+
+        JsonNode desafio = postAzure("/oauth2/v2.0/challenge", Map.of(
+                "continuation_token", campoObrigatorio(inicio, "continuation_token"),
+                "challenge_type", "password redirect"
+        ));
+
+        if (!"password".equals(desafio.path("challenge_type").asString())) {
+            throw new AuthenticationServiceException(
+                    "O Entra solicitou outra etapa de autenticação.");
+        }
+
+        JsonNode resposta = postAzure("/oauth2/v2.0/token", Map.of(
+                "continuation_token", campoObrigatorio(desafio, "continuation_token"),
+                "grant_type", "password",
+                "password", senha,
+                "scope", "openid profile"
+        ));
+
+        Jwt token = idTokenDecoder.decode(campoObrigatorio(resposta, "id_token"));
+
+        String oid = token.getClaimAsString("oid");
+        if (oid == null || oid.isBlank()) {
+            throw new BadCredentialsException("Não foi possível autenticar.");
+        }
+
+        return oid;
+    }
+
+    private JsonNode postAzure(String endpoint, Map<String, String> campos) {
+        MultiValueMap<String, String> formulario = new LinkedMultiValueMap<>();
+        formulario.add("client_id", clientId);
+        campos.forEach(formulario::add);
+
+        try {
+            return azureRestClient.post()
+                    .uri(endpoint)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(formulario)
+                    .retrieve()
+                    .body(JsonNode.class);
+        } catch (RestClientResponseException ex) {
+            if (ex.getStatusCode().value() == 400) {
+                JsonNode erro = ex.getResponseBodyAs(JsonNode.class);
+                String codigo = erro == null ? "" : erro.path("error").asText("");
+                if ("invalid_grant".equals(codigo) || "user_not_found".equals(codigo)
+                        || "invalid_username".equals(codigo) || "invalid_password".equals(codigo)) {
+                    throw new BadCredentialsException("E-mail ou senha inválidos.");
+                }
+            }
+            throw ex;
+        }
+    }
+
+    private String campoObrigatorio(JsonNode resposta, String campo) {
+        String valor = resposta == null ? "" : resposta.path(campo).asText("");
+        if (valor.isBlank()) {
+            throw new AuthenticationServiceException(
+                    "O Entra não retornou o campo esperado: " + campo);
+        }
+        return valor;
+    }
+
 }

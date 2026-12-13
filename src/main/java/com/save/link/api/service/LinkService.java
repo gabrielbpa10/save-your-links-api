@@ -45,8 +45,8 @@ public class LinkService {
         }
     }
 
-    public List<LinkDTO> findByURL(String filter) {
-        return linkRepository.findByDescURLContaining(filter)
+    public List<LinkDTO> findByURL(String filter, Long idUsuario) {
+        return linkRepository.findByDescURLContainingAndUser_Id(filter, idUsuario)
                 .orElseGet(Collections::emptyList)
                 .stream()
                 .map(link -> new LinkDTO(

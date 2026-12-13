@@ -10,7 +10,7 @@
 
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <script defer th:src="@{/js/loading.js}"></script>
 </head>
 <body class="login-page">
 
@@ -29,24 +29,31 @@
             Entre para acessar seus links favoritos.
         </p>
 
-        <form th:action="@{/login}" method="post">
+        <p th:if="${param.erro != null and param.erro[0] == 'credenciais'}" class="alert alert-danger" role="alert">
+            E-mail ou senha incorretos. Confira os dados e tente novamente.
+        </p>
+        <p th:if="${param.erro != null and param.erro[0] == 'servico'}" class="alert alert-danger" role="alert">
+            Não foi possível entrar agora. Tente novamente em instantes.
+        </p>
+
+        <form th:action="@{/realizar-login}" method="post">
             <div class="login-field">
                 <label for="email">E-mail</label>
                 <input
                         type="email"
                         id="email"
-                        name="username"
+                        name="email"
                         placeholder="seu@email.com"
-                        autocomplete="username"
+                        autocomplete="email"
                         required
                 >
             </div>
 
             <div class="login-field">
-                <label for="senha">Senha</label>
+                <label for="password">Senha</label>
                 <input
                         type="password"
-                        id="senha"
+                        id="password"
                         name="password"
                         placeholder="Digite sua senha"
                         autocomplete="current-password"
@@ -68,11 +75,13 @@
                     Esqueceu a senha?
                 </a>
             </div>
-
             <button class="login-button" type="submit">
-                Entrar
+                <span id="texto-entrar">Entrar</span>
+                <span id="loading" hidden>
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    Autenticando...
+                </span>
             </button>
-
             <p class="login-register">
                 Ainda não tem uma conta?
                 <a th:href="@{/signup}">Cadastre-se</a>

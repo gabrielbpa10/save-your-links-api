@@ -21,9 +21,9 @@ public class LinkController {
         return ResponseEntity.ok(new CustomResponse(null, 201, "Link salvo com sucesso."));
     }
 
-    @GetMapping("/find-by-url/{filter}")
-    public ResponseEntity<CustomResponse> findByURL(@PathVariable String filter) {
-        return ResponseEntity.ok(new CustomResponse(this.linkService.findByURL(filter), 200, ""));
+    @GetMapping("/find-by-url/{filter}/{idUsuario}")
+    public ResponseEntity<CustomResponse> findByURL(@PathVariable String filter, @PathVariable Long idUsuario) {
+        return ResponseEntity.ok(new CustomResponse(this.linkService.findByURL(filter, idUsuario), 200, ""));
     }
 
     @DeleteMapping("/delete-link/{idLink}")
