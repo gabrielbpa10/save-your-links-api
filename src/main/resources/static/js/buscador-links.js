@@ -1,12 +1,11 @@
-function abrirModalExcluirLink(idLink) {
-    document.querySelector("#id-link-excluir").value = idLink;
+const modalExcluirLink = document.querySelector("#modal-excluir-link");
+const formularioExclusao = modalExcluirLink.querySelector("form");
+const confirmarExclusao = formularioExclusao.querySelector('button[type="submit"]');
 
-    const modal = document.querySelector("#modal-excluir-link");
-    bootstrap.Modal.getOrCreateInstance(modal).show();
-}
-
-document.querySelectorAll(".trash-link button[data-link-id]").forEach((botao) => {
-    botao.addEventListener("click", () => {
-        abrirModalExcluirLink(botao.dataset.linkId);
-    });
+modalExcluirLink.addEventListener("show.bs.modal", (evento) => {
+    const url = evento.relatedTarget?.dataset.url;
+    confirmarExclusao.disabled = !url;
+    if (url) {
+        formularioExclusao.action = url;
+    }
 });

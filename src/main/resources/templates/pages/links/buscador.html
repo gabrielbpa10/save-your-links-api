@@ -45,7 +45,8 @@
                     </h5>
                     <div class="trash-link flex-shrink-0">
                         <button type="button" class="btn btn-outline-danger"
-                                aria-label="Excluir link" th:data-link-id="${link.id}">
+                                aria-label="Excluir link" data-bs-toggle="modal" data-bs-target="#modal-excluir-link"
+                                th:data-url="@{/links/delete/{idLink}(idLink=${link.id})}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                                  viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -73,7 +74,7 @@
     <div class="modal fade" id="modal-excluir-link" tabindex="-1"
          aria-labelledby="titulo-excluir-link" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
+            <form class="modal-content" th:action="@{/links/delete}" th:method="delete">
                 <div class="modal-header">
                     <h5 class="modal-title" id="titulo-excluir-link">Excluir link</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
@@ -81,15 +82,19 @@
                 </div>
                 <div class="modal-body">
                     Deseja excluir o link selecionado?
-                    <input type="hidden" id="id-link-excluir">
+                    <input type="hidden" name="pesquisa" th:value="${pesquisa}">
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         Cancelar
                     </button>
+                    <button type="submit" class="btn btn-danger" disabled>Confirmar exclusão</button>
                 </div>
-            </div>
+            </form>
         </div>
+    </div>
+    <div th:if="${mensagemErro}" class="toast text-bg-danger" role="alert">
+        <div class="toast-body" th:text="${mensagemErro}"></div>
     </div>
     <div th:if="${mensagemSucesso}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">

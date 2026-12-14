@@ -57,8 +57,8 @@ public class LinkService {
                 .toList();
     }
 
-    public void deleteLink(Long idLink) {
-        this.linkRepository.findById(idLink)
+    public void deleteLink(Long idLink, Long idUser) {
+        this.linkRepository.findByIdAndUser_Id(idLink, idUser)
                 .ifPresentOrElse(
                         this.linkRepository::delete,
                         () -> {

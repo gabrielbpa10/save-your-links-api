@@ -6,9 +6,7 @@ import com.save.link.api.util.exception.BusinessException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.save.link.api.commons.AzureAuthenticationProvider.UsuarioAutenticado;
 import java.util.List;
@@ -42,11 +40,29 @@ public class LinkPageController {
         return "pages/links/cadastro-link";
     }
 
+    @DeleteMapping("/links/delete/{idLink}")
+    public String deleteLink(
+            @PathVariable Long idLink,
+            @RequestParam(defaultValue = "") String pesquisa,
+            RedirectAttributes redirectAttributes,
+            @AuthenticationPrincipal UsuarioAutenticado usuario
+    ) {
+
+        redirectAttributes.addAttribute("pesquisa", pesquisa);
+        try {
+            linkService.deleteLink(idLink, usuario.getId());
+            redirectAttributes.addFlashAttribute("mensagemSucesso", "Link deletado com sucesso.");
+        } catch (BusinessException businessException) {
+            redirectAttributes.addFlashAttribute("mensagemErro", businessException.getMessage());
+        }
+
+        return "redirect:/meus-links";
+    }
+
     @PostMapping("/links/cadastrar")
     public String salvarLink(
             @RequestParam String descTitle,
             @RequestParam String descURL,
-            @RequestParam(defaultValue = "gabrielaraujoprofissionalti@gmail.com") String emailUser,
             RedirectAttributes redirectAttributes,
             @AuthenticationPrincipal UsuarioAutenticado usuario
     ) {

@@ -26,9 +26,9 @@ public class LinkController {
         return ResponseEntity.ok(new CustomResponse(this.linkService.findByURL(filter, idUsuario), 200, ""));
     }
 
-    @DeleteMapping("/delete-link/{idLink}")
-    public ResponseEntity<CustomResponse> deleteLink(@PathVariable Long idLink) {
-        this.linkService.deleteLink(idLink);
+    @DeleteMapping("/delete-link/{idLink}/{idUsuario}")
+    public ResponseEntity<CustomResponse> deleteLink(@PathVariable Long idLink, @PathVariable Long idUsuario) {
+        this.linkService.deleteLink(idLink, idUsuario);
         return ResponseEntity.ok(new CustomResponse(null, 200, "Link deletado com sucesso."));
     }
 }

@@ -68,28 +68,33 @@ public class LinkServiceTest {
     @Test
     public void deleteLinkById() {
         Long idLink = 1L;
+        Long idUsuario = 2L;
         Link link = new Link();
         link.setId(idLink);
-        when(linkRepository.findById(idLink)).thenReturn(Optional.of(link));
+        User user = new User("", "", "");
+        user.setId(idUsuario);
+        link.setUser(user);
+        when(linkRepository.findByIdAndUser_Id(idLink, idUsuario)).thenReturn(Optional.of(link));
 
-        linkService.deleteLink(idLink);
+        linkService.deleteLink(idLink, idUsuario);
 
-        verify(linkRepository).findById(idLink);
+        verify(linkRepository).findByIdAndUser_Id(idLink, idUsuario);
         verify(linkRepository).delete(link);
     }
 
     @Test
     public void deleteLinkByIdWhenLinkDoesNotExist() {
         Long idLink = 1L;
-        when(linkRepository.findById(idLink)).thenReturn(Optional.empty());
+        Long idUsuario = 2L;
+        when(linkRepository.findByIdAndUser_Id(idLink, idUsuario)).thenReturn(Optional.empty());
 
         BusinessException exception = assertThrows(
                 BusinessException.class,
-                () -> linkService.deleteLink(idLink)
+                () -> linkService.deleteLink(idLink, idUsuario)
         );
 
         assertEquals("Link não encontrado.", exception.getMessage());
-        verify(linkRepository).findById(idLink);
+        verify(linkRepository).findByIdAndUser_Id(idLink, idUsuario);
         verifyNoMoreInteractions(linkRepository);
     }
 }

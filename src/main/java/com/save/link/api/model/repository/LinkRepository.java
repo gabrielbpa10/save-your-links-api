@@ -11,4 +11,6 @@ public interface LinkRepository extends JpaRepository<Link, Long> {
     Optional<List<Link>> findByDescURLContainingAndUser_Id(String filter, Long idUsuario);
 
     boolean existsByDescURL(String descURL);
+
+    Optional<Link> findByIdAndUser_Id(Long id, Long idUsuario);
 }
