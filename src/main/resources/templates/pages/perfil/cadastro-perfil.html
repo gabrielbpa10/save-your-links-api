@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <title>Perfil</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body>
+    <header th:replace="~{fragments/header :: header}"></header>
+    <main class="login-card profile-card">
+
+        <h3>Perfil</h3>
+        <div class="profile-avatar" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>
+            </svg>
+        </div>
+
+<!--            <div th:if="${mensagemErro}" class="alert alert-danger" role="alert" th:text="${mensagemErro}"></div>-->
+
+        <form th:action="@{/change-password}" method="post">
+            <div class="login-field">
+                <label for="name">Nome</label>
+                <input type="text" id="name" name="name"
+                       aria-describedby="nome-perfil">
+            </div>
+
+            <div class="login-field">
+                <label for="email">E-mail</label>
+                <input type="text" id="email" name="email"
+                       aria-describedby="email-perfil">
+            </div>
+
+            <div class="login-field">
+                <label for="password">Senha <span class="campo-obrigatorio">(Obrigatório)</span></label>
+                <input type="password" id="password" name="password"
+                       placeholder="Crie uma senha" autocomplete="new-password"
+                       aria-describedby="senha-ajuda" minlength="8" required>
+                <small id="senha-ajuda" class="signup-help">Use pelo menos 8 (oito) caracteres, 1 (uma) letra maiúscula e 1 (um) caractere especial.</small>
+            </div>
+
+            <div class="login-field">
+                <label for="confirmPassword">Confirmar senha <span class="campo-obrigatorio">(Obrigatório)</span></label>
+                <input type="password" id="confirmPassword" name="confirmPassword"
+                       placeholder="Digite a senha novamente" autocomplete="new-password"
+                       aria-describedby="confirmar-senha-ajuda" minlength="8" required>
+                <small id="confirmar-senha-ajuda" class="signup-help" aria-live="polite"></small>
+            </div>
+
+            <button class="login-button" type="submit">Alterar senha</button>
+        </form>
+    </main>
+</body>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/toasts.js}"></script>
+</html>

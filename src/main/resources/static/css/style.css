@@ -32,12 +32,15 @@ main {
     background-color: #ea2b2b;
 }
 
-.login-page {
+.login-page,
+.profile-card {
     --login-primary: #0860f2;
     --login-text: #1f2937;
     --login-muted: #748198;
     --login-border: #dce2ec;
+}
 
+.login-page {
     margin: 0;
     min-height: 100vh;
     min-height: 100dvh;
@@ -110,6 +113,23 @@ main {
     margin-bottom: 8px;
     font-size: 14px;
     font-weight: 600;
+}
+
+.login-card.profile-card {
+    padding-inline: 23px;
+}
+
+.profile-card .profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 24px;
+    border: 1px solid var(--login-border);
+    border-radius: 50%;
+    background: #f5f7fb;
+    color: var(--login-muted);
 }
 
 .login-field input {
